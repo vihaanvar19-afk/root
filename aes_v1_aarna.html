@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AES v1.0 — Aarna Evaluation System</title>
+  <style>
+    :root{
+      --bg:#f4eefc;
+      --card:#ffffff;
+      --accent:#bb6bff;
+      --accent-2:#ff78b7;
+      --muted:#8a7f90;
+      --you:#e6f3ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;display:flex;align-items:center;justify-content:center;height:100vh}
+
+    .wrap{width:380px;background:var(--card);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.08);overflow:hidden}
+
+    header{padding:18px 20px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white}
+    header h1{margin:0;font-size:18px;letter-spacing:0.2px}
+    header p{margin:6px 0 0;font-size:12px;opacity:0.95}
+
+    .chat{height:410px;padding:16px;overflow:auto;background:linear-gradient(180deg,rgba(187,107,255,0.03),transparent 40%)}
+
+    .bubble{max-width:78%;padding:10px 14px;margin:10px 0;border-radius:14px;line-height:1.3;font-size:14px}
+    .bot{background:linear-gradient(180deg,#fff, #fbf7ff);border:1px solid rgba(187,107,255,0.12);color:#3b2b4a;align-self:flex-start}
+    .me{background:var(--you);align-self:flex-end;border:1px solid rgba(2,36,85,0.04);color:#072040}
+
+    .msg-row{display:flex}
+    .msg-row.bot{justify-content:flex-start}
+    .msg-row.me{justify-content:flex-end}
+
+    .controls{padding:12px 16px;border-top:1px solid rgba(0,0,0,0.04);display:flex;gap:8px;align-items:center;background:#fff}
+    .btn{flex:1;padding:10px 12px;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .opt{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(11,7,20,0.06);background:white;cursor:pointer}
+    .tiny{font-size:12px;color:var(--muted);text-align:center;padding:8px}
+
+    .hidden{display:none}
+
+    /* final fireworks */
+    .final{padding:18px;text-align:center}
+    .final h2{margin:8px 0 0;color:var(--accent)}
+    .heart{font-size:36px;color:#ff4fa3;display:inline-block;transform-origin:center;animation:pop 700ms ease}
+
+    @keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+    /* micro scrollbar */
+    .chat::-webkit-scrollbar{width:8px}
+    .chat::-webkit-scrollbar-track{background:transparent}
+    .chat::-webkit-scrollbar-thumb{background:rgba(11,7,20,0.06);border-radius:10px}
+
+  </style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Aarna Evaluation System">
+    <header>
+      <h1>AES v1.0 — Aarna Evaluation System</h1>
+      <p>Simulated AI — soft teasing, boyfriend-coded (but it keeps it professional, promise)</p>
+    </header>
+
+    <div class="chat" id="chat">
+      <!-- messages injected here -->
+    </div>
+
+    <div class="controls" id="controls">
+      <!-- dynamic controls go here -->
+    </div>
+
+  </div>
+
+  <script>
+    // Scripted conversation flow (no external libs). Tone: gentle teasing + logical.
+
+    const chat = document.getElementById('chat');
+    const controls = document.getElementById('controls');
+
+    function bot(msg){
+      const row = document.createElement('div'); row.className='msg-row bot';
+      const b = document.createElement('div'); b.className='bubble bot'; b.innerHTML = msg;
+      row.appendChild(b); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+    }
+
+    function me(msg){
+      const row = document.createElement('div'); row.className='msg-row me';
+      const b = document.createElement('div'); b.className='bubble me'; b.innerHTML = msg;
+      row.appendChild(b); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+    }
+
+    // conversation nodes
+    const nodes = [
+      {id:0, bot:"Hello Aarna. I am AES v1.0 —\\nI'm here to answer one question: are you a 'shit person'? Please answer honestly.", type:'start'},
+      {id:1, bot:'Q1: When you accidentally hurt someone, do you feel bad about it?', type:'yesno'},
+      {id:2, bot:'Q2: Do you apologise when you realise you messed up?', type:'yesno'},
+      {id:3, bot:'Q3: Do you actively try to be kinder than yesterday?', type:'yesno'},
+      {id:4, bot:'Q4: If someone you love is upset, do you care more about them than being right?', type:'yesno'},
+      {id:5, bot:'Final checks... cross-referencing emotional logs, Vihaan testimony, and common sense.', type:'final'},
+    ];
+
+    let state = {answers: []};
+
+    function start(){
+      bot('Booting AES v1.0...');
+      setTimeout(()=>{bot('<em>Initializing kindness detector & heart scanner…</em>');},700);
+      setTimeout(()=>{showNode(0);},1600);
+    }
+
+    function showNode(id){
+      const node = nodes.find(n=>n.id===id);
+      if(!node) return;
+      setTimeout(()=>{
+        bot(node.bot);
+        if(node.type==='start') setTimeout(()=>renderYesNo(1),800);
+        if(node.type==='yesno') {
+          if(id!==1) setTimeout(()=>renderYesNo(id),700);
+        }
+        if(node.type==='final') setTimeout(()=>finale(),1000);
+      },400);
+    }
+
+    function renderYesNo(nodeId){
+      controls.innerHTML='';
+      const yes = document.createElement('button'); yes.className='btn'; yes.textContent='Yes';
+      const no = document.createElement('button'); no.className='opt'; no.textContent='No';
+      yes.onclick = ()=>handleAnswer(nodeId,true);
+      no.onclick = ()=>handleAnswer(nodeId,false);
+      controls.appendChild(yes); controls.appendChild(no);
+    }
+
+    function handleAnswer(nodeId, ans){
+      // record
+      state.answers.push({q:nodeId, val:ans});
+      me(ans? 'Yes':'No');
+      controls.innerHTML='';
+
+      // short teasing responses logic
+      if(!ans){
+        // if she says No to empathy question -> gentle nudge
+        setTimeout(()=>{
+          bot("Hmm. That's unusual. AES flags a small mismatch — can you double-check? (Just kidding, won't judge.)");
+        },600);
+      } else {
+        // praise
+        setTimeout(()=>{
+          bot("Noted. That's actually a big kindness signal.");
+        },600);
+      }
+
+      // next node
+      const next = nodeId + 1;
+      if(next <= 4){
+        setTimeout(()=>showNode(next),1200);
+      } else {
+        setTimeout(()=>showNode(5),1400);
+      }
+    }
+
+    // Final analysis: uses simple rule-based logic
+    function finale(){
+      controls.innerHTML='';
+      bot('Analyzing...');
+      setTimeout(()=>{
+        const answers = state.answers.map(a=>a.val);
+        const yesCount = answers.filter(Boolean).length;
+
+        // craft gentle, teasing, boyfriend-coded output
+        if(yesCount >= 3){
+          bot('Result: Inconclusive only if you define "incredibly sweet human" as inconclusive.');
+          setTimeout(()=>{
+            showFinalWin();
+          },900);
+        } else if(yesCount === 2){
+          bot('Result: Your profile leans heavily toward Good Person. Minor calibration needed.');
+          setTimeout(()=>showFinalWin,900);
+          setTimeout(()=>showFinalWin(),900);
+        } else {
+          bot('Result: AES suspiciously failing. Possibly you are tired. Also probably not a shit person.');
+          setTimeout(()=>showFinalWin(),900);
+        }
+      },900);
+    }
+
+    function showFinalWin(){
+      // clear chat then show fancy final (but keep history)
+      bot('Cross-checking with Vihaan...');
+      setTimeout(()=>{
+        bot('Vihaan says: "She is kind, forgives easily, and makes me laugh. Also she steals my fries."');
+      },600);
+
+      setTimeout(()=>{
+        const winRow = document.createElement('div'); winRow.className='msg-row bot';
+        const content = document.createElement('div'); content.className='bubble bot final';
+        content.innerHTML = `
+          <div style="font-size:18px;font-weight:700;color:var(--accent);">AES Final Report</div>
+          <h2>INNOCENT — Not a "shit person"</h2>
+          <div style="margin-top:8px;color:var(--muted);">Evidence: apologises, cares, tries to improve, and is loved by Vihaan.</div>
+          <div style="margin-top:12px">
+            <div style="font-size:24px;margin-top:8px"><span class="heart">💗</span></div>
+            <div style="margin-top:10px;font-weight:700;color:#47256b">Aarna, you are loved. Please stop saying you're bad.</div>
+          </div>
+        `;
+        winRow.appendChild(content); chat.appendChild(winRow);
+        chat.scrollTop = chat.scrollHeight;
+
+        // show last control — a Replay + Copy confession button
+        controls.innerHTML='';
+        const replay = document.createElement('button'); replay.className='opt'; replay.textContent='Play again'; replay.onclick = ()=>location.reload();
+        const confess = document.createElement('button'); confess.className='btn'; confess.textContent='Open Vihaan Message';
+        confess.onclick = ()=>{
+          // small gentle modal with a message you can copy
+          const msg = `Hey Aarna, I love you. You're not a bad person — Vihaan.`;
+          navigator.clipboard?.writeText(msg).then(()=>{
+            alert('Message copied to clipboard. You can paste it anywhere to remind her.');
+          },()=>{prompt('Copy this message and send it to her:', msg)});
+        };
+        controls.appendChild(replay); controls.appendChild(confess);
+
+      },1200);
+    }
+
+    // kick off
+    start();
+
+  </script>
+</body>
+</html>
